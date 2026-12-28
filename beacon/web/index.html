@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beacon</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div class="top__in">
+    <h1 class="brand"><span class="brand__mark" aria-hidden="true"></span>beacon</h1>
+    <label class="pick"><span class="visually-hidden">Site</span><select id="site"></select></label>
+    <div class="views" role="group" aria-label="View">
+      <button class="btn is-on" id="view-search" type="button" aria-pressed="true">Search</button>
+      <button class="btn" id="view-market" type="button" aria-pressed="false">Marketing</button>
+    </div>
+    <div class="acts">
+      <button class="btn btn--main" id="do-check" type="button">Check now</button>
+      <button class="btn" id="do-numbers" type="button">Refresh numbers</button>
+      <button class="btn" id="do-tell" type="button">Tell Bing</button>
+      <button class="btn" id="do-add-open" type="button">Add a site</button>
+    </div>
+  </div>
+  <form class="add" id="add-form" hidden>
+    <label for="add-where">A website's address, or a site folder on this computer</label>
+    <div class="add__row">
+      <input id="add-where" type="text" placeholder="example.com" autocomplete="off" spellcheck="false" required>
+      <button class="btn btn--main" type="submit">Add and check</button>
+      <button class="btn" id="add-cancel" type="button">Cancel</button>
+    </div>
+  </form>
+  <p class="status" id="status" role="status" aria-live="polite"></p>
+</header>
+
+<main id="main">
+  <section class="empty" id="empty" hidden>
+    <h2>No sites yet</h2>
+    <p>Press <strong>Add a site</strong> and type a website's address, like <code>example.com</code>. Beacon reads the site and says what to fix.</p>
+  </section>
+
+  <div id="market-view" hidden>
+    <p class="where" id="m-where"></p>
+
+    <section class="sec" id="m-start" hidden>
+      <h2>What kind of business is this?</h2>
+      <p class="note">Beacon uses this to pick the right plan. An app sold from a website and a local service company are marketed in different ways.</p>
+      <div class="row" id="m-kinds"></div>
+    </section>
+
+    <div id="m-body" hidden>
+      <section class="tiles" aria-label="Marketing at a glance">
+        <div class="tile"><span class="tile__label">Plan</span><span class="tile__num" id="m-t-plan">—</span><span class="tile__sub">free steps done</span></div>
+        <div class="tile"><span class="tile__label">Listed</span><span class="tile__num" id="m-t-places">—</span><span class="tile__sub">places where it is live</span></div>
+        <div class="tile"><span class="tile__label">Posts</span><span class="tile__num" id="m-t-posts">—</span><span class="tile__sub" id="m-t-posts-sub"></span></div>
+      </section>
+
+      <section class="sec">
+        <h2>Do this next</h2>
+        <p class="note">The first steps on the plan that are not done yet. Each says why it matters and how to do it.</p>
+        <div id="m-next"></div>
+      </section>
+
+      <section class="sec">
+        <h2>Business card</h2>
+        <p class="note">Who this is for and what it offers, in your own words. Every post and every helper starts from this, so nothing comes out sounding like everyone else. Short and true beats clever.</p>
+        <form class="card" id="m-card"></form>
+      </section>
+
+      <section class="sec">
+        <h2>The plan</h2>
+        <p class="note">Top to bottom is the order to work in. Steps marked "Beacon checked" tick themselves from Beacon's own check and numbers; tick the others when they are true. Beacon does not post, email or advertise for you. It plans and keeps score.</p>
+        <div id="m-plan"></div>
+      </section>
+
+      <section class="sec" id="m-sec-review" hidden>
+        <h2>Review message</h2>
+        <p class="note">Send this to a happy customer the day the job is done. Copy it into a text.</p>
+        <p class="copybox" id="m-review"></p>
+      </section>
+
+      <section class="sec">
+        <h2>Places</h2>
+        <p class="note">Where the business should be listed. Change where each one stands as you go, and paste the listing's address once it is live.</p>
+        <div class="scroll"><table id="m-places"></table></div>
+      </section>
+
+      <section class="sec">
+        <h2>Tagged links</h2>
+        <p class="note">Before you post a link anywhere, make it here. The tag on the end tells your visit counter where the visitor came from, so you can see which post or listing worked.</p>
+        <form class="add__row" id="m-link">
+          <input id="m-link-page" type="text" placeholder="The page: example.com/app" aria-label="The page's address" autocomplete="off" spellcheck="false" required>
+          <input id="m-link-where" type="text" placeholder="Where it's going: reddit" aria-label="Where you are posting it" autocomplete="off" required>
+          <select id="m-link-medium" aria-label="What kind of place"><option value="post">a post</option><option value="listing">a listing</option><option value="email">an email</option><option value="ad">an ad</option><option value="other">something else</option></select>
+          <input id="m-link-what" type="text" placeholder="What for: launch (optional)" aria-label="What it is for" autocomplete="off">
+          <button class="btn btn--main" type="submit">Make the link</button>
+        </form>
+        <div class="scroll"><table id="m-links"></table></div>
+      </section>
+
+      <section class="sec">
+        <h2>Ideas</h2>
+        <p class="note">Questions people type that no heading on the site asks yet. Each one is a section to add to a page, or a post. They come from Refresh numbers in the Search view, never from guesses.</p>
+        <div class="scroll"><table id="m-ideas"></table></div>
+      </section>
+
+      <section class="sec">
+        <h2>Posts</h2>
+        <p class="note">Write a post here, or paste one a helper wrote. Mark it ready when you are happy with it and posted once it is out. Beacon keeps them so you can see your rhythm.</p>
+        <form class="post" id="m-post">
+          <textarea id="m-post-text" rows="4" placeholder="Write the post" aria-label="The post" required></textarea>
+          <div class="add__row"><input id="m-post-where" type="text" placeholder="Where it's going (optional)" aria-label="Where it is going" autocomplete="off">
+            <button class="btn btn--main" type="submit">Save as a draft</button></div>
+        </form>
+        <div id="m-posts"></div>
+      </section>
+    </div>
+  </div>
+
+  <div id="site-view" hidden>
+    <p class="where"><span id="where"></span> <button class="link" id="do-forget" type="button">Remove from list</button></p>
+
+    <section class="tiles" aria-label="At a glance">
+      <div class="tile"><span class="tile__label">AI-answer score</span><span class="tile__num" id="t-score">—</span><span class="tile__sub" id="t-score-sub"></span></div>
+      <div class="tile"><span class="tile__label">Needs fixing</span><span class="tile__num" id="t-fix">—</span><span class="tile__sub" id="t-fix-sub"></span></div>
+      <div class="tile"><span class="tile__label">Open with an answer</span><span class="tile__num" id="t-answer">—</span><span class="tile__sub" id="t-answer-sub"></span></div>
+      <div class="tile" id="tile-dl"><span class="tile__label">Downloads</span><span class="tile__num" id="t-dl">—</span><span class="tile__sub" id="t-dl-sub"></span></div>
+      <div class="tile" id="tile-traffic"><span class="tile__label">Release-page visitors</span><span class="tile__num" id="t-traffic">—</span><span class="tile__sub">last 14 days, on GitHub</span></div>
+      <div class="tile"><span class="tile__label">Phrases to work on</span><span class="tile__num" id="t-gaps">—</span><span class="tile__sub" id="t-gaps-sub"></span></div>
+    </section>
+
+    <section class="sec" id="sec-changed" hidden>
+      <h2>Changed since the last good check</h2>
+      <p class="note">Something search engines rely on went missing. If you meant it, say so and Beacon will guard the new version instead.</p>
+      <ul class="plain" id="changed"></ul>
+      <button class="btn" id="do-accept" type="button">I meant these changes</button>
+    </section>
+
+    <section class="sec" id="sec-since" hidden>
+      <h2>Since the last check</h2>
+      <p class="note" id="since-note"></p>
+      <ul class="plain" id="since"></ul>
+    </section>
+
+    <section class="sec" id="sec-plan">
+      <h2>Your plan</h2>
+      <p class="note" id="plan-note">The first things to do, in order. Each one says why it matters and how to do it.</p>
+      <div id="plan"></div>
+      <div class="row">
+        <button class="btn btn--main" id="do-brief" type="button">Copy a brief for a chat assistant</button>
+        <span class="note" id="brief-note">Paste it into Claude, ChatGPT or another helper that can read Beacon.</span>
+      </div>
+    </section>
+
+    <section class="sec" id="sec-fix">
+      <h2>What to fix</h2>
+      <p class="note" id="fix-note"></p>
+      <div id="fix"></div>
+    </section>
+
+    <section class="sec" id="sec-ai">
+      <h2>Can an AI quote this page?</h2>
+      <p class="note">AI assistants read a page's plain HTML and lift short, clear passages. These are facts read off each page that studies link to being quoted: an answer right under the main heading, a first 100 words that name the topic and carry a real figure, headings written as questions, lists, a visible date, and a name behind the page. The opening matters most: studies of AI answers find most quotes come from a page's first hundred words. None is a promise. Google's own guide says pages written well for people are what its AI answers use.</p>
+      <div class="scroll"><table id="ai-table"></table></div>
+    </section>
+
+    <section class="sec" id="sec-downloads">
+      <h2>Downloads</h2>
+      <p class="note">Installer files fetched from the public release pages. Every fetch counts, your own computers and the apps checking for updates included, so read this as the most new people it could be.</p>
+      <div class="chart" id="dl-chart"></div>
+      <div class="chart" id="dl-trend"></div>
+      <details><summary>Every release</summary><div class="scroll"><table id="dl-table"></table></div></details>
+    </section>
+
+    <section class="sec" id="sec-traffic">
+      <h2>Visits to the release pages</h2>
+      <p class="note">People who opened a download page on GitHub, by day. GitHub only remembers 14 days, so Beacon keeps every day it has seen.</p>
+      <div class="chart" id="traffic-chart"></div>
+    </section>
+
+    <section class="sec" id="sec-ranks">
+      <h2>Where you show up</h2>
+      <p class="note">For each page's first starting phrases: whether the site is in the first results, and who is. A new site shows up nowhere for weeks.</p>
+      <div class="scroll"><table id="ranks-table"></table></div>
+    </section>
+
+    <section class="sec" id="sec-phrases">
+      <h2>Phrases for each page</h2>
+      <p class="note">A starting phrase is what someone would type into a search box to find the page, like "duct size calculator". Give each page one to three, with commas between them. When you press Refresh numbers, Beacon looks up what people really type and ask around them. "Found for" is the one phrase the page should win: leave it empty and Beacon uses the first starting phrase. Phrases are sent to search engines, so never put a name, an email or anything private in one.</p>
+      <div class="scroll"><table id="ph-table"></table></div>
+      <div class="row"><button class="btn btn--main" type="button" id="ph-save">Save phrases</button><span class="note" id="ph-note"></span></div>
+    </section>
+
+    <section class="sec" id="sec-keywords">
+      <h2>What people type</h2>
+      <p class="note">Phrases three search engines suggest around each page. A phrase seen on all three is typed a lot. "Missing words" are words in the phrase that the page never uses: add them only where they are true.</p>
+      <div class="row"><label for="kw-page">Page</label><select id="kw-page"></select>
+        <label class="check"><input type="checkbox" id="kw-gaps" checked> only phrases with missing words</label></div>
+      <div class="scroll"><table id="kw-table"></table></div>
+    </section>
+
+    <section class="sec" id="sec-questions">
+      <h2>Questions people ask</h2>
+      <p class="note">Questions the search engines suggest around each page's first starting phrases. An AI assistant splits one question into several smaller searches like these and quotes the pages that answer them. "A heading asks it" means a heading on the page already covers the question. Answer the ones that fit, in a sentence or two right under a heading that asks them.</p>
+      <div class="scroll"><table id="q-table"></table></div>
+    </section>
+
+    <section class="sec" id="sec-search" hidden>
+      <h2>Search data you imported</h2>
+      <p class="note" id="search-note"></p>
+      <div class="scroll"><table id="search-table"></table></div>
+    </section>
+
+    <section class="sec" id="sec-mentions">
+      <h2>Mentions</h2>
+      <p class="note">Posts elsewhere that include the site's address: Hacker News, Bluesky and GitHub.</p>
+      <div id="mentions"></div>
+    </section>
+
+    <section class="sec" id="sec-pages">
+      <h2>Pages</h2>
+      <p class="note">Titles should be 10 to 60 characters and descriptions 70 to 160. Sentences read best at about 20 words or fewer on average. First load is what a visitor must fetch before the page looks complete.</p>
+      <div class="scroll"><table id="pages-table"></table></div>
+    </section>
+
+    <section class="sec" id="sec-notes">
+      <h2>What Beacon can't see yet</h2>
+      <ul class="plain" id="notes"></ul>
+    </section>
+  </div>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+# Beacon's memory of your sites and their numbers stays on this computer
+data/
+__pycache__/
+*.pyc
+dist/
+build/
+# reference copies of other projects, and a helper's research folder: not part of Beacon
+open-seo/
+DS Research/

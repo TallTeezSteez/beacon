@@ -1,0 +1,3 @@
+#!/bin/sh
+# Runs Beacon on a Mac or Linux:  ./beacon.sh check, ./beacon.sh open ...
+exec python3 -B "$(dirname "$0")/run.py" "$@"
