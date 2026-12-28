@@ -84,7 +84,7 @@ Write "the owner", never a name. No PC names, addresses, keys or personal paths 
   `%LOCALAPPDATA%\Beacon\data`.
 
 ## Checks before calling something done
-`python -m unittest discover -s tests` (all pass, 34 at the time of writing), `beacon check <a real site> --live`
+`python -m unittest discover -s tests` (all pass, 35 at the time of writing), `beacon check <a real site> --live`
 (reads sensibly), `beacon score <site>` and `beacon coach <site>` (say something useful), and for
 anything on the dashboard: open it and look at it dark, light and narrow.
 

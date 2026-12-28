@@ -235,7 +235,7 @@ def weight(site, live=True):
             src = re.search(r'src="([^"]+)"', tag)
             if not src or re.match(r"(?:[a-z]+:|//)", src.group(1)):
                 continue
-            (lazy if 'loading="lazy"' in tag else eager).add(src.group(1).split("?")[0])
+            (lazy if 'loading="lazy"' in tag else eager).add(site.inside(site.page_name(f), src.group(1).split("?")[0]))
         first = sum(size(x) for x in eager)
         ms = ""
         if live and site.url:

@@ -147,6 +147,26 @@ class Checks(unittest.TestCase):
             _, issues = audit.audit(site)
             self.assertEqual([(i["kind"], i["page"], i["detail"]) for i in issues if i["severity"] == "critical"], [])
 
+    def test_pages_in_subfolders_are_read(self):
+        with tempfile.TemporaryDirectory() as d:
+            site = make_site(d)
+            folder = pathlib.Path(d)
+            for sub in ("blog/tips", "src", "node_modules/x", ".cache", "drafts"):
+                (folder / sub).mkdir(parents=True)
+            (folder / "beacon.json").write_text(json.dumps({"name": "Example", "skip_folders": ["drafts"]}), encoding="utf-8")
+            site = Site(folder)
+            for stray in ("src/index.html", "node_modules/x/a.html", ".cache/b.html", "drafts/c.html"):
+                (folder / stray).write_text("<title>Not a page</title>", encoding="utf-8")
+            html = lambda name, body: page(name, f"The {name} page of the Example site", DESC, body).replace('href="./"', 'href="/"').replace('href="about"', 'href="/about"').replace('href="guide"', 'href="/guide"')
+            (folder / "blog" / "index.html").write_text(html("blog", '<a href="first">First</a> <img src="../pic.webp" alt="A" width="1" height="1">'), encoding="utf-8")
+            (folder / "blog" / "first.html").write_text(html("blog/first", '<a href="tips/second#top">Second</a> <a href="nope">Gone</a> <img src="lost.webp" alt="A" width="1" height="1">'), encoding="utf-8")
+            (folder / "blog" / "tips" / "second.html").write_text(html("blog/tips/second", '<a href="../first">First</a><p id="top">Hi</p>'), encoding="utf-8")
+            self.assertEqual([site.page_name(f) for f in site.page_files()], ["about", "blog/first", "blog", "blog/tips/second", "guide", "index"])
+            _, issues = audit.audit(site)
+            found = {(i["kind"], i["page"], i["detail"]) for i in issues if i["kind"] in ("broken-internal-link", "broken-anchor", "missing-file", "broken-page")}
+            self.assertEqual(found, {("broken-internal-link", "blog/first", 'href="nope" has no page behind it'),
+                                     ("missing-file", "blog/first", '"lost.webp" is not in the site')})
+
     def test_empty_user_agent_line_is_flagged(self):
         _, _, problems = extra.parse_robots("User-agent:\nDisallow: /\n")
         self.assertTrue(any("names no crawler" in p for p in problems))
