@@ -359,7 +359,7 @@ def extra_checks(site, pages, in_sitemap, report):
                 report("image-no-size", name, src)
             if src.lower().startswith("http://"):
                 report("insecure-link", name, src)
-            f = site.built / src.split("?")[0].lstrip("/")
+            f = site.built / site.inside(name, src.split("?")[0])
             if not re.match(r"(?:[a-z]+:|//)", src) and f.is_file() and f.stat().st_size > 500_000:
                 report("image-heavy", name, f"{src.split('?')[0]} is {f.stat().st_size // 1024} KB")
 

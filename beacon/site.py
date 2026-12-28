@@ -11,6 +11,7 @@ in Beacon's own folder for it, `data/<site>/beacon.json`:
       "name": "Draftline",
       "built": ".",                         folder with the finished .html files, relative to beacon.json
       "skip": ["404"],                      pages to leave out of the checks
+      "skip_folders": ["drafts"],           folders inside it that hold no pages (hidden ones, node_modules, src and tools never do)
       "github_owner": "SomeAccount",        whose public release pages hold the installers
       "releases": {"updraft": "updraft-releases"},      page name -> public release repo
       "names": {"updraft": "Updraft", "index": "Home"}, page name -> the name people know it by
@@ -26,6 +27,7 @@ A folder site's address is never typed in: Beacon reads it from the home page's 
 """
 import json
 import pathlib
+import posixpath
 import re
 import urllib.parse
 
@@ -42,6 +44,9 @@ def is_address(where):
 
 def _slug(text):
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-") or "site"
+
+
+NOT_SITE_FOLDERS = {"node_modules", "src", "tools", "__pycache__"}
 
 
 def name_of_path(path):
@@ -92,6 +97,7 @@ class Site:
             self.name = self.config.get("name") or self.folder.name
             self.key = _slug(self.name)
         self.skip = set(self.config.get("skip", ["404"]))
+        self.skip_folders = set(self.config.get("skip_folders", []))
         self.owner = self.config.get("github_owner", "")
         self.releases = self.config.get("releases", {})
         self.names = self.config.get("names", {})
@@ -124,10 +130,29 @@ class Site:
     def page_files(self):
         if self.remote:
             return sorted(self.built.rglob("*.html")) if self.built.is_dir() else []
-        return sorted(self.built.glob("*.html"))
+        return sorted(f for f in self.built.rglob("*.html") if self._is_page(f))
+
+    def _is_page(self, file):
+        """In a folder site, working folders (hidden ones, node_modules, src, tools and any in "skip_folders") hold no pages.
+        blog/index.html is left out when blog.html is there too: both would be the page "blog"."""
+        inside = file.relative_to(self.built).parts[:-1]
+        if any(part.startswith(".") or part in NOT_SITE_FOLDERS or part in self.skip_folders for part in inside):
+            return False
+        return not (inside and file.name == "index.html" and file.parent.with_name(file.parent.name + ".html").exists())
 
     def page_name(self, file):
-        return file.relative_to(self.built).with_suffix("").as_posix()
+        name = file.relative_to(self.built).with_suffix("").as_posix()
+        return name.removesuffix("/index")  # blog/index.html is the page people reach at /blog
+
+    def inside(self, page, path):
+        """A path as written on a page, counted from the site's front folder: "../a.png" on blog/post -> "a.png"."""
+        if path.startswith("/"):
+            return path.strip("/")
+        own_folder = (self.built / page / "index.html").is_file() and not (self.built / f"{page}.html").is_file()  # blog/index.html
+        whole = posixpath.normpath(posixpath.join(page if own_folder else posixpath.dirname(page), path))
+        while whole.startswith("../"):
+            whole = whole[3:]
+        return "" if whole in (".", "..") else whole
 
     def page_of(self, address):
         """The page name behind a full address on this site, or None when the address is somewhere else."""

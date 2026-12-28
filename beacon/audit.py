@@ -99,10 +99,10 @@ def _resolve(site, href, page="index"):
         href = href[len(site.url):] or "/"
     path, _, frag = href.partition("#")
     path = path.split("?")[0]
-    if path in ("", "./", "/"):
-        name = "index" if (path or not frag) else None  # "#apps" alone stays on the same page
+    if not path:
+        name = None if frag else "index"  # "#apps" alone stays on the same page
     else:
-        name = path.strip("/").removeprefix("./")
+        name = site.inside(page, path) or "index"
         if name.endswith(".html"):
             name = name[:-5]
         if "." in name.rsplit("/", 1)[-1]:
@@ -224,7 +224,7 @@ def audit(site, live=False, pages=None):
         for ref in p.files:
             if re.match(r"(?:[a-z][a-z0-9+.-]*:|//|#)", ref, re.I):
                 continue
-            if not (site.built / urllib.parse.unquote(ref.split("?")[0].split("#")[0]).lstrip("/")).exists():
+            if not (site.built / site.inside(name, urllib.parse.unquote(ref.split("?")[0].split("#")[0]))).exists():
                 report("missing-file", name, f'"{ref}" is not in the site')
         for block in p.ld:
             try:
