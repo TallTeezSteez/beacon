@@ -1,7 +1,13 @@
 # Beacon
 
-Free search (SEO) and AI-answer (AEO) checks for any website, and traction numbers for your own. It runs on your
-computer, needs no account and no subscription, and keeps your numbers on your computer.
+Beacon checks how easily search engines and AI tools can find answers on a website.
+
+- Check a live website or a folder on your computer.
+- Find missing titles, broken links and pages that are hard to reach.
+- See which pages give a direct answer and which need more detail.
+- Work through fixes in order and see which pages each one affects.
+
+![Beacon with sample data](docs/showcase/1.jpg)
 
 ## Start it
 Double-click **Start Beacon.cmd**. A small black window opens (leave it open) and the dashboard appears in your
